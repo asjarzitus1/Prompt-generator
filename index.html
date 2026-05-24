@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prompt Generator</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- React & ReactDOM -->
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  
+  <!-- Babel untuk kompilasi JSX di browser -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+
+    // ==========================================
+    // KOMPONEN IKON (Pengganti lucide-react)
+    // ==========================================
+    const Icon = ({ path, className = "w-5 h-5", ...props }) => (
+      <svg xmlns="http://www.w0.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} {...props}>
+        {path}
+      </svg>
+    );
+
+    const Moon = (props) => <Icon path={<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>} {...props} />;
+    const Sun = (props) => <Icon path={<><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></>} {...props} />;
+    const Wand2 = (props) => <Icon path={<><path d="m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72Z"/><path d="m14 7 3 3"/><path d="M5 6v4"/><path d="M19 14v4"/><path d="M10 2v2"/><path d="M7 8H3"/><path d="M21 16h-4"/><path d="M11 3H9"/></>} {...props} />;
+    const LayoutTemplate = (props) => <Icon path={<><rect width="18" height="7" x="3" y="3" rx="1"/><rect width="9" height="7" x="3" y="14" rx="1"/><rect width="5" height="7" x="16" y="14" rx="1"/></>} {...props} />;
+    const Palette = (props) => <Icon path={<><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.539 5.555-5.555C21.965 6.012 17.461 2 12 2z"/></>} {...props} />;
+    const FileEdit = (props) => <Icon path={<><path d="M4 13.5V4a2 2 0 0 1 2-2h8.5L20 7.5V20a2 2 0 0 1-2 2h-5.5"/><polyline points="14 2 14 8 20 8"/><path d="M10.42 12.61a2.1 2.1 0 1 1 2.97 2.97L7.95 21 4 22l.99-3.95 5.43-5.44Z"/></>} {...props} />;
+    const RefreshCcw = (props) => <Icon path={<><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 21v-5h5"/></>} {...props} />;
+    const Copy = (props) => <Icon path={<><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></>} {...props} />;
+    const CheckCircle2 = (props) => <Icon path={<><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></>} {...props} />;
+    const Sparkles = (props) => <Icon path={<><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/><path d="M5 3v4"/><path d="M19 17v4"/><path d="M3 5h4"/><path d="M17 19h4"/></>} {...props} />;
+    const TerminalSquare = (props) => <Icon path={<><path d="m7 11 2-2-2-2"/><path d="M11 13h4"/><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/></>} {...props} />;
+    const ExternalLink = (props) => <Icon path={<><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" x2="21" y1="14" y2="3"/></>} {...props} />;
+    const Info = (props) => <Icon path={<><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></>} {...props} />;
+    const X = (props) => <Icon path={<><path d="M18 6 6 18"/><path d="m6 6 12 12"/></>} {...props} />;
+
+
+    // ==========================================
+    // APLIKASI UTAMA
+    // ==========================================
+    const App = () => {
+      const [isDarkMode, setIsDarkMode] = useState(true);
+      const [isAboutOpen, setIsAboutOpen] = useState(false);
+      const [formData, setFormData] = useState({
+        template: '', namaBisnis: '', jenisBisnis: '', tipeDesain: '', rasio: '',
+        panjang: '', lebar: '', gayaDesain: '', skemaWarna: '', warnaUtama: '',
+        warnaSekunder: '', teksUtama: '', tagline: '', fontStyle: '', posisiTeks: '',
+        aiTeks: false, aiAset: false, catatanTambahan: ''
+      });
+      const [generatedPrompt, setGeneratedPrompt] = useState('');
+      const [isCopied, setIsCopied] = useState(false);
+      const [hasInput, setHasInput] = useState(false);
+
+      const handleChange = (e) => {
+        const { name, value, type, checked } = e.target;
+        setFormData(prev => ({ ...prev, [name]: type === 'checkbox' ? checked : value }));
+      };
+
+      const handleReset = () => {
+        setFormData({
+          template: '', namaBisnis: '', jenisBisnis: '', tipeDesain: '', rasio: '',
+          panjang: '', lebar: '', gayaDesain: '', skemaWarna: '', warnaUtama: '',
+          warnaSekunder: '', teksUtama: '', tagline: '', fontStyle: '', posisiTeks: '',
+          aiTeks: false, aiAset: false, catatanTambahan: ''
+        });
+        setGeneratedPrompt('');
+        setIsCopied(false);
+        setHasInput(false);
+      };
+
+      const toggleTheme = () => setIsDarkMode(!isDarkMode);
+
+      useEffect(() => {
+        const inputExists = Object.values(formData).some(val => val !== '' && val !== false);
+        setHasInput(inputExists);
+
+        if (!inputExists) {
+          setGeneratedPrompt('');
+          return;
+        }
+
+        let businessTypeValue = '';
+        switch (formData.jenisBisnis) {
+          case 'Makanan & Minuman': businessTypeValue = 'food-beverage'; break;
+          case 'Fashion & Pakaian': businessTypeValue = 'fashion-apparel'; break;
+          case 'Kecantikan & Skincare': businessTypeValue = 'beauty-skincare'; break;
+          case 'Jasa & Layanan': businessTypeValue = 'services-business'; break;
+          case 'Teknologi & Gadget': businessTypeValue = 'technology-gadgets'; break;
+          case 'Kesehatan & Herbal': businessTypeValue = 'health-herbal'; break;
+          case 'Properti & Interior': businessTypeValue = 'property-interior'; break; 
+          case 'Event & Acara': businessTypeValue = 'events-entertainment'; break;
+          case 'Pendidikan & Kursus': businessTypeValue = 'education-courses'; break; 
+          case 'Otomotif': businessTypeValue = 'automotive'; break; 
+          default: businessTypeValue = formData.jenisBisnis || 'general-business';
+        }
+
+        const typeDesignStr = formData.tipeDesain ? formData.tipeDesain.toLowerCase() + " " : "";
+        const aiTeksStr = formData.aiTeks ? "AI allowed adds relevant supporting/promotional text to make the design more attractive." : "AI not allowed adds relevant supporting/promotional text to make the design more attractive.";
+        const aiAsetStr = formData.aiAset ? "AI allowed adds relevant supporting/promotional photos to make the design more attractive." : "AI not allowed adds relevant supporting/promotional photos to make the design more attractive.";
+
+        const gDesain = formData.gayaDesain ? `Visual style is ${formData.gayaDesain}.` : '';
+        const wUtama = formData.warnaUtama || '';
+        const wSekunder = formData.warnaSekunder || '';
+        const sWarna = formData.skemaWarna ? `${formData.skemaWarna} mood` : '';
+        
+        let colorInstruction = '';
+        if (sWarna || wUtama || wSekunder) {
+          let colors = [];
+          if (sWarna) colors.push(sWarna);
+          if (wUtama) colors.push(`primary color ${wUtama}`);
+          if (wSekunder) colors.push(`secondary color ${wSekunder}`);
+          colorInstruction = `Color scheme: ${colors.join(', ')}.`;
+        }
+
+        const fStyle = formData.fontStyle ? `${formData.fontStyle} font` : '';
+        const tUtama = formData.teksUtama ? `Headline: "${formData.teksUtama}"` : '';
+        const tTagline = formData.tagline ? `Tagline: "${formData.tagline}"` : '';
+        const pTeks = formData.posisiTeks ? `Text placement: ${formData.posisiTeks}` : '';
+
+        let typoInstruction = '';
+        if (fStyle || tUtama || tTagline || pTeks) {
+          let typos = [];
+          if (fStyle) typos.push(fStyle);
+          if (tUtama) typos.push(tUtama);
+          if (tTagline) typos.push(tTagline);
+          if (pTeks) typos.push(pTeks);
+          typoInstruction = `Typography details: ${typos.join(', ')}.`;
+        }
+
+        let promptParts = [
+          `Create a print-ready ${typeDesignStr}graphic design.`,
+          "",
+          `Business Type: ${businessTypeValue}`,
+          "",
+          aiTeksStr,
+          aiAsetStr,
+          "",
+          "Create a clean, attractive layout that is easy to read from a distance, has a balanced composition, contrasting colors, and is suitable for promotional purposes."
+        ];
+
+        if (gDesain || colorInstruction) {
+          promptParts.push("");
+          promptParts.push(`${gDesain} ${colorInstruction}`.trim());
+        }
+
+        if (typoInstruction) {
+          promptParts.push("");
+          promptParts.push(typoInstruction);
+        }
+
+        if (formData.catatanTambahan) {
+          promptParts.push("");
+          promptParts.push(`Additional Note: ${formData.catatanTambahan}`);
+        }
+
+        promptParts.push("");
+        promptParts.push("Ultra HD 8K, highly detailed, sharp focus, crisp typography, clean vector-like edges, professional print quality, high contrast, ultra-sharp details, readable text, no blur, no distorted text, clean composition, no messy elements, print-ready quality.");
+
+        if (formData.rasio) {
+           promptParts.push("");
+           promptParts.push(`--ar ${formData.rasio}`);
+        }
+
+        promptParts.push("");
+        promptParts.push("Negative Prompt:\nblurry, low quality, pixelated, watermark, text errors, misspelling, bad typography, amateur design, cluttered layout, distorted proportions, ugly colors, noisy, artifacts");
+
+        setGeneratedPrompt(promptParts.join('\n'));
+        setIsCopied(false); 
+      }, [formData]);
+
+      const copyToClipboard = () => {
+        if (!generatedPrompt) return;
+        const textArea = document.createElement("textarea");
+        textArea.value = generatedPrompt;
+        textArea.style.top = "0";
+        textArea.style.left = "0";
+        textArea.style.position = "fixed";
+        textArea.style.opacity = "0";
+        document.body.appendChild(textArea);
+        textArea.focus();
+        textArea.select();
+        try {
+          const successful = document.execCommand('copy');
+          if (successful) {
+            setIsCopied(true);
+            setTimeout(() => setIsCopied(false), 3000);
+          }
+        } catch (err) {
+          console.error('Oops, tidak dapat menyalin teks', err);
+        }
+        document.body.removeChild(textArea);
+      };
+
+      const aiPlatforms = [
+        { name: 'ChatGPT', desc: 'Recommended', url: 'https://chat.openai.com/', isPrimary: true },
+        { name: 'Gemini', desc: 'Google AI', url: 'https://gemini.google.com/', isPrimary: false },
+        { name: 'Midjourney', desc: 'Image AI', url: 'https://www.midjourney.com/explore', isPrimary: false },
+        { name: 'Ideogram', desc: 'Text & poster', url: 'https://ideogram.ai/', isPrimary: false },
+        { name: 'Leonardo AI', desc: 'Creative image', url: 'https://leonardo.ai/', isPrimary: false },
+        { name: 'Adobe Firefly', desc: 'Design AI', url: 'https://firefly.adobe.com/', isPrimary: false }
+      ];
+
+      const theme = {
+        bgApp: isDarkMode ? 'bg-[#0a0a0b] text-zinc-300' : 'bg-zinc-50 text-zinc-700',
+        bgContainer: isDarkMode ? 'bg-[#111112] border-zinc-900/50' : 'bg-white border-zinc-200',
+        header: isDarkMode ? 'border-zinc-800/50 bg-[#111112]/80' : 'border-zinc-200 bg-white/80',
+        headerText: isDarkMode ? 'text-white' : 'text-zinc-900',
+        btnTheme: isDarkMode ? 'bg-zinc-800/50 text-orange-400 hover:bg-zinc-800' : 'bg-orange-100 text-orange-600 hover:bg-orange-200',
+        heading: isDarkMode ? 'text-white' : 'text-zinc-900',
+        subHeading: isDarkMode ? 'text-zinc-400' : 'text-zinc-500',
+        cardBg: isDarkMode ? 'bg-[#18181b] border-zinc-800/60' : 'bg-white border-zinc-200 shadow-sm',
+        label: isDarkMode ? 'text-zinc-400' : 'text-zinc-600',
+        input: isDarkMode 
+          ? 'bg-[#0a0a0b] border-zinc-800 text-zinc-300 placeholder-zinc-600 focus:border-orange-500/50 focus:ring-orange-500/50' 
+          : 'bg-white border-zinc-300 text-zinc-900 placeholder-zinc-400 focus:border-orange-500 focus:ring-orange-500',
+        checkbox: isDarkMode ? 'bg-[#0a0a0b] border-zinc-700' : 'bg-white border-zinc-300',
+        checkboxText: isDarkMode ? 'text-zinc-300 group-hover:text-white' : 'text-zinc-600 group-hover:text-zinc-900',
+        btnReset: isDarkMode ? 'border-zinc-800 text-zinc-400 hover:text-white hover:bg-zinc-800/50' : 'border-zinc-300 text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100',
+        emptyState: isDarkMode ? 'bg-[#18181b]/50 border-zinc-800/40' : 'bg-zinc-50 border-zinc-200 shadow-sm',
+        emptyIconBox: isDarkMode ? 'bg-zinc-900 border-zinc-800' : 'bg-zinc-100 border-zinc-200',
+        promptBox: isDarkMode ? 'bg-[#0a0a0b] border-zinc-800 text-zinc-300' : 'bg-white border-zinc-200 text-zinc-800',
+        linkBox: isDarkMode ? 'bg-[#18181b] hover:bg-[#27272a] border-zinc-800/60 text-zinc-300' : 'bg-white hover:bg-zinc-50 border-zinc-200 text-zinc-700',
+        linkTextMain: isDarkMode ? 'text-zinc-200' : 'text-zinc-800',
+        linkTextSub: isDarkMode ? 'text-zinc-500' : 'text-zinc-500',
+        tipsBg: isDarkMode ? 'bg-[#18181b]/80 border-orange-500/20' : 'bg-orange-50/50 border-orange-200',
+        modalOverlay: isDarkMode ? 'bg-black/60' : 'bg-black/20',
+        modalContent: isDarkMode ? 'bg-[#18181b] border-zinc-800' : 'bg-white border-zinc-200',
+        modalText: isDarkMode ? 'text-zinc-300' : 'text-zinc-600',
+        footerGlow: isDarkMode 
+          ? 'border-t border-orange-500/30 bg-[#111112] shadow-[0_-10px_30px_-5px_rgba(249,115,22,0.15)]' 
+          : 'border-t border-orange-500/40 bg-white shadow-[0_-10px_30px_-5px_rgba(249,115,22,0.2)]'
+      };
+
+      return (
+        <div className={`min-h-screen font-sans selection:bg-orange-500/30 transition-colors duration-300 flex flex-col ${theme.bgApp}`}>
+          <div className={`max-w-md w-full mx-auto min-h-screen shadow-2xl relative border-x transition-colors duration-300 flex flex-col ${theme.bgContainer}`}>
+            
+            {/* Header */}
+            <header className={`flex justify-between items-center p-5 border-b backdrop-blur-md sticky top-0 z-10 transition-colors duration-300 ${theme.header}`}>
+              <div className="flex items-center gap-2.5">
+                <div className="relative flex items-center justify-center w-9 h-9 rounded-xl bg-gradient-to-br from-orange-400 to-orange-600 shadow-md shadow-orange-500/30 overflow-hidden">
+                  <div className="absolute inset-0 bg-white/20 transform -skew-x-12 translate-x-5"></div>
+                  <TerminalSquare className="w-5 h-5 text-white relative z-10 stroke-[2px]" />
+                  <Sparkles className="w-3 h-3 text-orange-200 absolute top-1.5 right-1.5 z-10 fill-current" />
+                </div>
+                <span className={`font-black text-lg tracking-tight ${theme.headerText}`}>
+                  Prompt <span className="text-orange-500 font-bold">Generator</span>
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                <button onClick={() => setIsAboutOpen(true)} className={`p-2 rounded-full transition-colors ${theme.btnTheme}`} aria-label="Tentang Aplikasi">
+                  <Info className="w-5 h-5" />
+                </button>
+                <button onClick={toggleTheme} className={`p-2 rounded-full transition-colors ${theme.btnTheme}`} aria-label="Toggle Tema">
+                  {isDarkMode ? <Moon className="w-5 h-5" /> : <Sun className="w-5 h-5" />}
+                </button>
+              </div>
+            </header>
+
+            {/* Hero Section */}
+            <div className="px-6 pt-8 pb-6 text-center">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-500/10 text-orange-500 text-xs font-semibold mb-4 border border-orange-500/20">
+                <Wand2 className="w-3 h-3" />
+                AI Auto-Prompt
+              </div>
+              <h1 className={`text-2xl font-bold mb-3 leading-tight ${theme.heading}`}>Buat Prompt AI untuk Banner Bisnis Anda</h1>
+              <p className={`text-sm leading-relaxed ${theme.subHeading}`}>
+                Isi detail bisnis Anda dan dapatkan prompt profesional yang siap digunakan di AI image generator secara otomatis.
+              </p>
+            </div>
+
+            {/* Main Form Content */}
+            <main className="px-4 space-y-6 flex-grow pb-10">
+              
+              {/* Section 1: Template & Bisnis */}
+              <div className={`rounded-2xl p-5 border transition-colors duration-300 ${theme.cardBg}`}>
+                <div className="flex items-center gap-2 mb-5">
+                  <LayoutTemplate className="w-5 h-5 text-orange-500" />
+                  <h2 className={`font-semibold text-lg ${theme.heading}`}>Template & Bisnis</h2>
+                </div>
+                
+                <div className="space-y-4">
+                  <div>
+                    <label className={`block text-xs font-medium mb-1.5 ${theme.label}`}>Pilih Template</label>
+                    <select name="template" value={formData.template} onChange={handleChange} className={`w-full text-sm rounded-xl px-4 py-3 focus:outline-none focus:ring-1 appearance-none transition-all ${theme.input}`}>
+                      <option value="">Pilih template...</option>
+                      <option value="v1">Design Prompt AI v1</option>
+                    </select>
+                    <p className={`text-[10px] mt-2 ml-1 ${theme.subHeading}`}>Template akan menentukan format prompt yang dihasilkan.</p>
+                  </div>
+
+                  <div>
+                    <label className={`block text-xs font-medium mb-1.5 ${theme.label}`}>Nama Bisnis</label>
+                    <input type="text" name="namaBisnis" value={formData.namaBisnis} onChange={handleChange} placeholder="cth: Warung Bu Sari" className={`w-full text-sm rounded-xl px-4 py-3 focus:outline-none focus:ring-1 transition-all ${theme.input}`} />
+                  </div>
+
+                  <div>
+                    <label className={`block text-xs font-medium mb-1.5 ${theme.label}`}>Jenis Bisnis</label>
+                    <select name="jenisBisnis" value={formData.jenisBisnis} onChange={handleChange} className={`w-full text-sm rounded-xl px-4 py-3 focus:outline-none appearance-none transition-all ${theme.input}`}>
+                      <option value="">Pilih jenis bisnis...</option>
+                      <option value="Makanan & Minuman">Makanan & Minuman</option>
+                      <option value="Fashion & Pakaian">Fashion & Pakaian</option>
+                      <option value="Kecantikan & Skincare">Kecantikan & Skincare</option>
+                      <option value="Jasa & Layanan">Jasa & Layanan</option>
+                      <option value="Teknologi & Gadget">Teknologi & Gadget</option>
+                      <option value="Kesehatan & Herbal">Kesehatan & Herbal</option>
+                      <option value="Properti & Interior">Properti & Interior</option>
+                      <option value="Event & Acara">Event & Acara</option>
+                      <option value="Pendidikan & Kursus">Pendidikan & Kursus</option>
+                      <option value="Otomotif">Otomotif</option>
+                    </select>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className={`block text-xs font-medium mb-1.5 ${theme.label}`}>Tipe Desain</label>
+                      <select name="tipeDesain" value={formData.tipeDesain} onChange={handleChange} className={`w-full text-sm rounded-xl px-4 py-3 focus:outline-none appearance-none transition-all ${theme.input}`}>
+                        <option value="">Pilih tipe desain...</option>
+                        <option value="Banner">Banner</option>
+                        <option value="Poster">Poster</option>
+                        <option value="Flyer">Flyer</option>
+                        <option value="Social Media Post">Social Media Post</option>
+                        <option value="Instagram Story">Instagram Story</option>
+                        <option value="Instagram Post">Instagram Post</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className={`block text-xs font-medium mb-1.5 ${theme.label}`}>Rasio</label>
+                      <select name="rasio" value={formData.rasio} onChange={handleChange} className={`w-full text-sm rounded-xl px-4 py-3 focus:outline-none appearance-none transition-all ${theme.input}`}>
+                        <option value="">Pilih rasio...</option>
+                        <option value="16:9">16:9</option>
+                        <option value="9:16">9:16</option>
+                        <option value="4:3">4:3</option>
+                        <option value="4:2">4:2</option>
+                        <option value="4:1">4:1</option>
+                        <option value="3:4">3:4</option>
+                        <option value="3:2">3:2</option>
+                        <option value="3:1">3:1</option>
+                        <option value="2:1">2:1</option>
+                        <option value="1:1">1:1</option>
+                        <option value="A4">A4</option>
+                        <option value="A3">A3</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className="pt-2">
+                    <span className="text-[10px] font-bold text-orange-500/80 tracking-wider uppercase mb-3 block">Dimensi Fisik (Cetak)</span>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <label className={`block text-xs font-medium mb-1.5 ${theme.label}`}>Panjang (cm)</label>
+                        <input type="number" name="panjang" value={formData.panjang} onChange={handleChange} placeholder="cth: 300" className={`w-full text-sm rounded-xl px-4 py-3 focus:outline-none transition-all ${theme.input}`} />
+                      </div>
+                      <div>
+                        <label className={`block text-xs font-medium mb-1.5 ${theme.label}`}>Lebar (cm)</label>
+                        <input type="number" name="lebar" value={formData.lebar} onChange={handleChange} placeholder="cth: 100" className={`w-full text-sm rounded-xl px-4 py-3 focus:outline-none transition-all ${theme.input}`} />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Section 2: Gaya & Warna */}
+              <div className={`rounded-2xl p-5 border transition-colors duration-300 ${theme.cardBg}`}>
+                <div className="flex items-center gap-2 mb-5">
+                  <Palette className="w-5 h-5 text-orange-500" />
+                  <h2 className={`font-semibold text-lg ${theme.heading}`}>Gaya & Warna</h2>
+                </div>
+                
+                <div className="space-y-4">
+                  <div>
+                    <label className={`block text-xs font-medium mb-1.5 ${theme.label}`}>Gaya Desain</label>
+                    <select name="gayaDesain" value={formData.gayaDesain} onChange={handleChange} className={`w-full text-sm rounded-xl px-4 py-3 focus:outline-none appearance-none transition-all ${theme.input}`}>
+                      <option value="">Pilih Gaya Desain...</option>
+                      <option value="Futuristik">Futuristik</option>
+                      <option value="Mewah">Mewah</option>
+                      <option value="Street Style">Street Style</option>
+                      <option value="Cyberpunk">Cyberpunk</option>
+                      <option value="Clean UI">Clean UI</option>
+                      <option value="Glassmorphism">Glassmorphism</option>
+                      <option value="Neon Vibes">Neon Vibes</option>
+                      <option value="Kartun">Kartun</option>
+                      <option value="Gaming/Esport">Gaming/Esport</option>
+                      <option value="Korean Style">Korean Style</option>
+                      <option value="Japanese Style">Japanese Style</option>
+                      <option value="Urban Modern">Urban Modern</option>
+                      <option value="Gradient Style">Gradient Style</option>
+                      <option value="Food Promo">Food Promo</option>
+                      <option value="Teknologi">Teknologi</option>
+                      <option value="Cinematic">Cinematic</option>
+                      <option value="Magazine Style">Magazine Style</option>
+                      <option value="Instagramable">Instagramable</option>
+                      <option value="Dark Luxury">Dark Luxury</option>
+                      <option value="Retro Wave">Retro Wave</option>
+                      <option value="Cute Kawaii">Cute Kawaii</option>
+                      <option value="Comic Style">Comic Style</option>
+                      <option value="Festival Style">Festival Style</option>
+                      <option value="Nature Inspired">Nature Inspired</option>
+                      <option value="High Contrast">High Contrast</option>
+                      <option value="Abstract Art">Abstract Art</option>
+                      <option value="3D Style">3D Style</option>
+                      <option value="Monochrome">Monochrome</option>
+                      <option value="Soft Aesthetic">Soft Aesthetic</option>
+                      <option value="Premium Branding">Premium Branding</option>
+                      <option value="Dynamic Layout">Dynamic Layout</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className={`block text-xs font-medium mb-1.5 ${theme.label}`}>Skema / Mood Warna</label>
+                    <select name="skemaWarna" value={formData.skemaWarna} onChange={handleChange} className={`w-full text-sm rounded-xl px-4 py-3 focus:outline-none appearance-none transition-all ${theme.input}`}>
+                      <option value="">Pilih Skema / Mood Warna...</option>
+                      <option value="Ceria & Terang">Ceria & Terang</option>
+                      <option value="Modern & Bersih">Modern & Bersih</option>
+                      <option value="Mewah & Elegan">Mewah & Elegan</option>
+                      <option value="Ramai & Meriah">Ramai & Meriah</option>
+                      <option value="Minimalis">Minimalis</option>
+                      <option value="Warna Pastel">Warna Pastel</option>
+                      <option value="Gelap Premium">Gelap Premium</option>
+                      <option value="Segar & Natural">Segar & Natural</option>
+                      <option value="Ceria Anak-Anak">Ceria Anak-Anak</option>
+                      <option value="Sporty & Enerjik">Sporty & Enerjik</option>
+                      <option value="Retro Vintage">Retro Vintage</option>
+                      <option value="Futuristik Neon">Futuristik Neon</option>
+                      <option value="Warna Menggugah Selera">Warna Menggugah Selera</option>
+                      <option value="Simple Profesional">Simple Profesional</option>
+                      <option value="Lembut & Feminim">Lembut & Feminim</option>
+                      <option value="Kontras Kuat">Kontras Kuat</option>
+                      <option value="Nuansa Alam Hijau">Nuansa Alam Hijau</option>
+                      <option value="Biru Korporat">Biru Korporat</option>
+                      <option value="Hitam Emas">Hitam Emas</option>
+                      <option value="Warna-Warni Fun">Warna-Warni Fun</option>
+                      <option value="Sunset Hangat">Sunset Hangat</option>
+                      <option value="Malam Modern">Malam Modern</option>
+                      <option value="Gradasi Kekinian">Gradasi Kekinian</option>
+                      <option value="Putih Bersih">Putih Bersih</option>
+                      <option value="Pink Manis">Pink Manis</option>
+                      <option value="Oranye Api">Oranye Api</option>
+                      <option value="Ungu Mewah">Ungu Mewah</option>
+                      <option value="Kalem Estetik">Kalem Estetik</option>
+                      <option value="Tema Festival">Tema Festival</option>
+                      <option value="Tema Teknologi">Tema Teknologi</option>
+                    </select>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className={`block text-xs font-medium mb-1.5 ${theme.label}`}>Warna Utama</label>
+                      <input type="text" name="warnaUtama" value={formData.warnaUtama} onChange={handleChange} placeholder="cth: orange, biru" className={`w-full text-sm rounded-xl px-4 py-3 focus:outline-none transition-all ${theme.input}`} />
+                    </div>
+                    <div>
+                      <label className={`block text-xs font-medium mb-1.5 ${theme.label}`}>Warna Sekunder</label>
+                      <input type="text" name="warnaSekunder" value={formData.warnaSekunder} onChange={handleChange} placeholder="cth: putih, krem" className={`w-full text-sm rounded-xl px-4 py-3 focus:outline-none transition-all ${theme.input}`} />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Section 3: Konten */}
+              <div className={`rounded-2xl p-5 border transition-colors duration-300 ${theme.cardBg} mb-6`}>
+                <div className="flex items-center gap-2 mb-5">
+                  <FileEdit className="w-5 h-5 text-orange-500" />
+                  <h2 className={`font-semibold text-lg ${theme.heading}`}>Konten</h2>
+                </div>
+                
+                <div className="space-y-4">
+                  <div>
+                    <label className={`block text-xs font-medium mb-1.5 ${theme.label}`}>Teks Utama</label>
+                    <input type="text" name="teksUtama" value={formData.teksUtama} onChange={handleChange} placeholder="cth: PROMO SPESIAL HARI INI" className={`w-full text-sm rounded-xl px-4 py-3 focus:outline-none transition-all ${theme.input}`} />
+                  </div>
+
+                  <div>
+                    <label className={`block text-xs font-medium mb-1.5 ${theme.label}`}>Tagline</label>
+                    <input type="text" name="tagline" value={formData.tagline} onChange={handleChange} placeholder="cth: Mewah Murah Meriah" className={`w-full text-sm rounded-xl px-4 py-3 focus:outline-none transition-all ${theme.input}`} />
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className={`block text-xs font-medium mb-1.5 ${theme.label}`}>Font Style</label>
+                      <select name="fontStyle" value={formData.fontStyle} onChange={handleChange} className={`w-full text-sm rounded-xl px-4 py-3 focus:outline-none appearance-none transition-all ${theme.input}`}>
+                        <option value="">Pilih font style...</option>
+                        <option value="Bold Modern">Bold Modern</option>
+                        <option value="Clean Minimal">Clean Minimal</option>
+                        <option value="Luxury Elegant">Luxury Elegant</option>
+                        <option value="Playful Fun">Playful Fun</option>
+                        <option value="Street Graffiti">Street Graffiti</option>
+                        <option value="Futuristic Tech">Futuristic Tech</option>
+                        <option value="Retro Vintage">Retro Vintage</option>
+                        <option value="Handwritten">Handwritten</option>
+                        <option value="Comic Style">Comic Style</option>
+                        <option value="Sporty Bold">Sporty Bold</option>
+                        <option value="Cinematic">Cinematic</option>
+                        <option value="Cute Rounded">Cute Rounded</option>
+                        <option value="Premium Serif">Premium Serif</option>
+                        <option value="Condensed Impact">Condensed Impact</option>
+                        <option value="Urban Modern">Urban Modern</option>
+                        <option value="Neon Glow">Neon Glow</option>
+                        <option value="Classic Formal">Classic Formal</option>
+                        <option value="Brush Style">Brush Style</option>
+                        <option value="Digital Display">Digital Display</option>
+                        <option value="3D Stylish">3D Stylish</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className={`block text-xs font-medium mb-1.5 ${theme.label}`}>Posisi Teks</label>
+                      <select name="posisiTeks" value={formData.posisiTeks} onChange={handleChange} className={`w-full text-sm rounded-xl px-4 py-3 focus:outline-none appearance-none transition-all ${theme.input}`}>
+                        <option value="">Pilih posisi...</option>
+                        <option value="Center">Tengah (Center)</option>
+                        <option value="Left">Kiri (Left)</option>
+                        <option value="Right">Kanan (Right)</option>
+                        <option value="Top">Atas (Top)</option>
+                        <option value="Bottom">Bawah (Bottom)</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className={`pt-4 border-t ${isDarkMode ? 'border-zinc-800/60' : 'border-zinc-200'}`}>
+                    <span className="text-[10px] font-bold text-orange-500/80 tracking-wider uppercase mb-3 block">Pengaturan AI</span>
+                    
+                    <div className="space-y-3 mb-4">
+                      <label className="flex items-center gap-3 cursor-pointer group">
+                        <div className="relative flex items-center">
+                          <input type="checkbox" name="aiTeks" checked={formData.aiTeks} onChange={handleChange} className="peer sr-only" />
+                          <div className={`w-5 h-5 rounded border peer-checked:bg-orange-500 peer-checked:border-orange-500 transition-colors flex items-center justify-center ${theme.checkbox}`}>
+                            <CheckCircle2 className="w-3.5 h-3.5 text-white opacity-0 peer-checked:opacity-100 transition-opacity" />
+                          </div>
+                        </div>
+                        <span className={`text-sm transition-colors ${theme.checkboxText}`}>Izinkan AI menambah teks pendukung</span>
+                      </label>
+                      
+                      <label className="flex items-center gap-3 cursor-pointer group">
+                        <div className="relative flex items-center">
+                          <input type="checkbox" name="aiAset" checked={formData.aiAset} onChange={handleChange} className="peer sr-only" />
+                          <div className={`w-5 h-5 rounded border peer-checked:bg-orange-500 peer-checked:border-orange-500 transition-colors flex items-center justify-center ${theme.checkbox}`}>
+                            <CheckCircle2 className="w-3.5 h-3.5 text-white opacity-0 peer-checked:opacity-100 transition-opacity" />
+                          </div>
+                        </div>
+                        <span className={`text-sm transition-colors ${theme.checkboxText}`}>Izinkan AI menambah elemen foto/aset</span>
+                      </label>
+                    </div>
+
+                    <div>
+                      <label className={`block text-xs font-medium mb-1.5 ${theme.label}`}>Catatan Tambahan</label>
+                      <textarea name="catatanTambahan" value={formData.catatanTambahan} onChange={handleChange} rows="3" placeholder="cth: Tambahkan list menu berikut..." className={`w-full text-sm rounded-xl px-4 py-3 focus:outline-none transition-all resize-none ${theme.input}`}></textarea>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-2">
+                <button onClick={handleReset} className={`flex items-center justify-center gap-2 w-full py-3.5 rounded-xl border transition-all font-medium text-sm shadow-sm ${theme.btnReset}`}>
+                  <RefreshCcw className="w-4 h-4" />
+                  Reset Form
+                </button>
+              </div>
+
+              {/* Block Output Prompt, AI Platform Links & Tips */}
+              {hasInput ? (
+                <div className="mt-8 space-y-6 animate-in fade-in slide-in-from-bottom-4">
+                  
+                  {/* Kotak Prompt */}
+                  <div className={`rounded-2xl border p-6 transition-colors duration-300 ${isDarkMode ? 'bg-orange-500/5 border-orange-500/30' : 'bg-orange-50 border-orange-200'}`}>
+                    <div className="flex items-center justify-between mb-4">
+                      <h3 className="text-orange-500 font-semibold text-sm flex items-center gap-2">
+                        <CheckCircle2 className="w-4 h-4" />
+                        Auto-Prompt Aktif
+                      </h3>
+                    </div>
+                    <div className={`p-4 rounded-xl border text-sm leading-relaxed font-mono whitespace-pre-wrap break-all transition-colors duration-300 ${theme.promptBox}`}>
+                      {generatedPrompt}
+                    </div>
+                    
+                    {/* Tombol Salin Besar */}
+                    <button 
+                      onClick={copyToClipboard}
+                      className={`mt-4 w-full flex items-center justify-center gap-2 py-3.5 rounded-xl text-sm font-semibold transition-all ${
+                        isCopied 
+                        ? 'bg-green-500 text-white shadow-lg shadow-green-500/20' 
+                        : 'bg-orange-500 hover:bg-orange-600 text-white shadow-lg shadow-orange-500/20'
+                      }`}
+                    >
+                      {isCopied ? <CheckCircle2 className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+                      {isCopied ? 'Berhasil Disalin!' : 'Salin Semua Prompt'}
+                    </button>
+                  </div>
+
+                  {/* Daftar Platform AI */}
+                  <div>
+                    <div className="flex items-center justify-between mb-4 px-1">
+                      <h3 className="text-orange-500 font-bold text-xs uppercase tracking-wider">Buka Di Platform AI</h3>
+                      <span className={`text-xs ${theme.subHeading}`}>Salin prompt dulu, lalu buka platform</span>
+                    </div>
+                    
+                    <div className="space-y-3">
+                      {aiPlatforms.map((platform, index) => (
+                        <a
+                          key={index}
+                          href={platform.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={`flex items-center justify-between p-4 rounded-xl border transition-all ${
+                            platform.isPrimary 
+                            ? 'bg-orange-500 hover:bg-orange-600 border-orange-500 text-white shadow-md shadow-orange-500/20' 
+                            : theme.linkBox
+                          }`}
+                        >
+                          <div>
+                            <div className="flex items-center gap-2 mb-0.5">
+                              {platform.isPrimary && <CheckCircle2 className="w-4 h-4 text-white/90" />}
+                              <span className={`font-semibold text-sm ${platform.isPrimary ? 'text-white' : theme.linkTextMain}`}>
+                                {platform.name}
+                              </span>
+                            </div>
+                            <span className={`text-[11px] ${platform.isPrimary ? 'text-white/80' : theme.linkTextSub}`}>
+                              {platform.desc}
+                            </span>
+                          </div>
+                          <ExternalLink className={`w-4 h-4 ${platform.isPrimary ? 'text-white/90' : theme.linkTextSub}`} />
+                        </a>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Tips Section */}
+                  <div className={`rounded-2xl border p-5 transition-colors duration-300 ${theme.tipsBg}`}>
+                    <div className="flex items-center gap-2 mb-4">
+                      <span className="text-xl leading-none">💡</span>
+                      <h3 className="text-orange-500 font-bold text-sm">Tips</h3>
+                    </div>
+                    <ul className={`space-y-3 text-xs leading-relaxed ${theme.subHeading}`}>
+                      <li className="flex items-start gap-2.5">
+                        <span className="mt-1.5 w-1 h-1 rounded-full bg-current shrink-0"></span>
+                        <span>Semakin detail informasi, semakin bagus hasil AI</span>
+                      </li>
+                      <li className="flex items-start gap-2.5">
+                        <span className="mt-1.5 w-1 h-1 rounded-full bg-current shrink-0"></span>
+                        <span>Gunakan prompt dalam bahasa Inggris untuk hasil terbaik</span>
+                      </li>
+                      <li className="flex items-start gap-2.5">
+                        <span className="mt-1.5 w-1 h-1 rounded-full bg-current shrink-0"></span>
+                        <span>Sesuaikan ukuran dengan kebutuhan cetak Anda</span>
+                      </li>
+                      <li className="flex items-start gap-2.5">
+                        <span className="mt-1.5 w-1 h-1 rounded-full bg-current shrink-0"></span>
+                        <span>Negative prompt membantu menghindari hasil yang tidak diinginkan</span>
+                      </li>
+                      <li className="flex items-start gap-2.5">
+                        <span className="mt-1.5 w-1 h-1 rounded-full bg-current shrink-0"></span>
+                        <span><strong>Upload foto produk asli Anda ke platform AI (Image to Image)</strong> sebagai referensi agar hasil lebih maksimal dan sesuai dengan produk jualan Anda.</span>
+                      </li>
+                    </ul>
+                  </div>
+
+                </div>
+              ) : (
+                 <div className={`mt-8 rounded-2xl border p-6 flex flex-col items-center justify-center py-10 text-center transition-colors duration-300 ${theme.emptyState}`}>
+                    <div className={`w-12 h-12 rounded-2xl flex items-center justify-center mb-4 border transition-colors duration-300 ${theme.emptyIconBox}`}>
+                      <TerminalSquare className="w-6 h-6 text-orange-500/50" />
+                    </div>
+                    <h3 className={`font-medium mb-1 ${theme.heading}`}>Belum Ada Prompt</h3>
+                    <p className={`text-xs max-w-[200px] ${theme.subHeading}`}>Mulai isi form di atas, prompt dan link AI akan otomatis muncul di sini.</p>
+                 </div>
+              )}
+
+            </main>
+
+            {/* Footer Terbagi 3 Dengan Efek Menyala (Glow) */}
+            <footer className={`flex justify-between items-center px-6 py-6 mt-10 transition-all duration-300 relative z-10 ${theme.footerGlow}`}>
+              <div className={`text-[11px] ${theme.subHeading}`}>
+                Copyright &copy; 2026
+              </div>
+              
+              <a 
+                href="https://www.instagram.com/a_s_j_a_r?igsh=ZzJvZms0NXUxZGFp"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[#4F46E5] hover:text-indigo-400 font-bold text-[11px] tracking-[0.2em] mx-2 transition-all duration-300 drop-shadow-[0_0_5px_rgba(79,70,229,0.5)] hover:drop-shadow-[0_0_10px_rgba(79,70,229,0.9)]"
+                title="Kunjungi Instagram ASJAR"
+              >
+                A S J A R
+              </a>
+              
+              <div className={`text-[11px] ${theme.subHeading}`}>
+                <strong className={`${theme.heading}`}>Versi</strong> 1.0.0
+              </div>
+            </footer>
+
+            {/* Modal "Tentang" */}
+            {isAboutOpen && (
+              <div className={`fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-sm transition-colors duration-300 ${theme.modalOverlay}`} onClick={() => setIsAboutOpen(false)}>
+                <div className={`relative w-full max-w-sm rounded-2xl p-6 shadow-2xl border transition-colors duration-300 ${theme.modalContent}`} onClick={e => e.stopPropagation()}>
+                  
+                  <button 
+                    onClick={() => setIsAboutOpen(false)} 
+                    className="absolute top-4 right-4 p-1.5 rounded-full bg-zinc-500/10 hover:bg-zinc-500/20 text-zinc-400 transition-colors"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
+
+                  <div className="flex items-center gap-3 mb-4">
+                    <div className="w-10 h-10 rounded-xl bg-orange-500/10 flex items-center justify-center border border-orange-500/20">
+                      <Sparkles className="w-5 h-5 text-orange-500" />
+                    </div>
+                    <h3 className={`text-xl font-bold ${theme.heading}`}>Tentang Aplikasi</h3>
+                  </div>
+                  
+                  <div className={`space-y-4 text-sm leading-relaxed ${theme.modalText}`}>
+                    <p>
+                      <strong>Prompt Generator</strong> adalah alat bantu pintar yang dirancang untuk memudahkan pemilik usaha, kreator konten, dan UMKM dalam membuat desain promosi.
+                    </p>
+                    <p>
+                      Aplikasi ini akan menerjemahkan kebutuhan bisnis Anda ke dalam <em>instruksi teks (prompt) berbahasa Inggris</em> yang sangat spesifik dan profesional secara otomatis.
+                    </p>
+                    <div className="bg-orange-500/5 border border-orange-500/20 rounded-xl p-4">
+                      <h4 className="font-semibold text-orange-500 mb-2">💡 Cara Penggunaan:</h4>
+                      <ol className="list-decimal list-inside space-y-1 text-xs">
+                        <li>Isi formulir dengan detail bisnis dan gaya desain.</li>
+                        <li>Salin prompt yang otomatis dibuat di bagian bawah.</li>
+                        <li>Buka salah satu platform AI (seperti ChatGPT atau Midjourney).</li>
+                        <li>Tempel (Paste) prompt tersebut untuk menghasilkan gambar.</li>
+                      </ol>
+                    </div>
+                  </div>
+                  
+                  <button 
+                    onClick={() => setIsAboutOpen(false)}
+                    className="mt-6 w-full py-3 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-semibold text-sm transition-colors shadow-lg shadow-orange-500/20"
+                  >
+                    Mengerti
+                  </button>
+                </div>
+              </div>
+            )}
+
+          </div>
+        </div>
+      );
+    };
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
